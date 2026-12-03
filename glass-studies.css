@@ -1,0 +1,28 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#23473c;--line:#c6cabc;--paper:#f6f4ed}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1260px,100%);margin:auto;padding:clamp(18px,4vw,54px)}
+header,nav,.field>span{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,h2{font-family:"Songti SC",SimSun,serif;font-weight:500;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,4vw,50px)}h2{font-size:clamp(26px,3vw,41px);margin:5px 0 12px}
+a{color:inherit;text-underline-offset:4px}header a,.source{font-size:14px}
+nav{flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:18px 0 23px}
+nav a{padding:6px 12px;border-radius:20px;text-decoration:none;color:#425d52}nav a[aria-current]{background:var(--ink);color:#fff9e9}
+small{letter-spacing:.12em;font-size:11px}nav small{margin-right:6px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,29%);gap:clamp(20px,3vw,48px);align-items:start}
+.stage{position:relative;height:clamp(320px,42vw,505px);overflow:hidden;border-radius:38px 6px 38px 6px;background:#9aab95 url(river.jpg) center/cover;box-shadow:0 10px 30px #283b2a1c}
+canvas,#scrollDemo,#paintScroll{width:100%;height:100%;display:block}
+[hidden]{display:none!important}aside{padding:8px 0}aside p{color:#516155;font-size:15px;margin:0 0 22px}
+.field{display:block;border-top:1px solid var(--line);padding:12px 0 8px}
+output{font-variant-numeric:tabular-nums;font-size:14px}
+input[type=range]{width:100%;accent-color:#326750;cursor:pointer;min-height:28px}select{padding:8px 16px;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);margin:5px 0;border-radius:5px}
+.source{display:inline-block;margin-top:18px}
+#liquid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:45%;height:20%;border:0;border-radius:999px;background:transparent;color:#1e352c;cursor:pointer;font:600 clamp(17px,2vw,25px) SimSun,serif;text-shadow:0 1px 4px #fff}
+:focus-visible{outline:3px solid #b65c27;outline-offset:2px}
+#paintScroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+figure{position:relative;margin:0}figure img{display:block;width:100%}figcaption{position:absolute;bottom:15%;left:7%;color:#fff5df;background:#263e31d9;padding:4px 13px;font:22px SimSun,serif}
+.fog{position:absolute;inset:0 0 auto;height:var(--fog-height,40%);pointer-events:none;background:linear-gradient(#f6f4ed35,transparent)}
+.fog i{position:absolute;inset:0;backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));mask-image:linear-gradient(black var(--at),transparent var(--end));-webkit-mask-image:linear-gradient(black var(--at),transparent var(--end))}
+.fog i:nth-child(1){--blur:2px;--at:55%;--end:100%}.fog i:nth-child(2){--blur:4px;--at:32%;--end:72%}.fog i:nth-child(3){--blur:7px;--at:12%;--end:50%}.fog i:nth-child(4){--blur:12px;--at:0%;--end:30%}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stage{height:clamp(260px,63vw,385px)}nav{gap:2px}nav a{padding:5px 8px}aside{padding:0}}

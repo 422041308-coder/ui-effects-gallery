@@ -11,6 +11,19 @@
 
 03、05、07 使用本地打包的 Anime.js 4.2.2、Rough Notation 0.5.1 和 Atropos 2.0.2。[查看第三方许可](motion-licenses.txt)。04 使用原生指针事件和 CSS 变换独立实现。四项可下载后离线体验。[示例页面](motion-studies.html) · [交互源码](motion-studies.js) · [页面样式](motion-studies.css)
 
+## 玻璃材质 · 第二辑
+
+| 编号 | 本库交互样本 | 作者演示 |
+| --- | --- | --- |
+| G03 | [渐进雾边](https://422041308-coder.github.io/ui-effects-gallery/glass-studies.html#G03) | [原版参考](https://reactbits.dev/animations/gradual-blur) |
+| G04 | [羽化磨砂 · 厚度可调](https://422041308-coder.github.io/ui-effects-gallery/glass-studies.html#G04) | [原版参考](https://devpavel.com/docs/glass-effects#masked-glass) |
+| G05 | [长虹压花玻璃](https://422041308-coder.github.io/ui-effects-gallery/glass-studies.html#G05) | [原版参考](https://shaders.paper.design/fluted-glass) |
+| G08 | [异形玻璃轮廓](https://422041308-coder.github.io/ui-effects-gallery/glass-studies.html#G08) | [原版参考](https://reactbits.dev/components/glass-surface) |
+| G09 | [水纹液态按钮](https://422041308-coder.github.io/ui-effects-gallery/glass-studies.html#G09) | [原版参考](https://exist08.github.io/liquid-glass-component/) |
+
+五项使用本库山水底图独立实现。G04 的厚度范围为 0–24 px，可分别调节羽化和磨砂。厚度控制可见侧壁、折射带及投影。[页面](glass-studies.html) · [交互源码](glass-studies.js) · [样式](glass-studies.css)
+
+
 ## 借景 · 山水画廊
 
 ![借景画廊预览](preview.jpg)
