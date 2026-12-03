@@ -1,5 +1,10 @@
 # 界面效果库
 
+| 样本 | 在线体验 | 源文件 |
+| --- | --- | --- |
+| 借景 · 山水画廊 | [打开画廊](https://422041308-coder.github.io/ui-effects-gallery/) | [index.html](index.html) |
+| 对话节点滚动条 | [打开滚动条演示](https://422041308-coder.github.io/ui-effects-gallery/对话节点滚动条演示.html) | [对话节点滚动条演示.html](对话节点滚动条演示.html) |
+
 ## 借景 · 山水画廊
 
 ![借景画廊预览](preview.jpg)

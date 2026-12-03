@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>对话节点滚动条演示</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root{
+        --bg:#f3f4f0;
+        --panel:#ffffff;
+        --panel-2:#eceee8;
+        --ink:#1d201b;
+        --body:#363a32;
+        --muted:#68705f;
+        --line:#dde0d5;
+        --chat-bg:#fbfbf9;
+        --rail-bg:#eef0e9;
+        --tick:#b7bcae;
+        --thumb:#969c8b;
+        --thumb-hover:#7d8471;
+        --accent:#0f766e;
+        --accent-soft:rgba(15,118,110,.12);
+        --accent-ink:#ffffff;
+        --code-bg:#eff1ea;
+        --shadow:0 12px 32px rgba(30,35,25,.16), 0 2px 8px rgba(30,35,25,.10);
+        --role-user:#2f6fb4;
+        --role-assistant:#2f8f5f;
+        --role-tool:#c07f10;
+        --role-thinking:#7c8272;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0f100e;
+          --panel:#181a17;
+          --panel-2:#20221e;
+          --ink:#e9ebe3;
+          --body:#ccd0c2;
+          --muted:#98a08d;
+          --line:#272a24;
+          --chat-bg:#121311;
+          --rail-bg:#161715;
+          --tick:#45483f;
+          --thumb:#5f6455;
+          --thumb-hover:#787e6b;
+          --accent:#2dd4bf;
+          --accent-soft:rgba(45,212,191,.14);
+          --accent-ink:#052e28;
+          --code-bg:#1d1f1b;
+          --shadow:0 12px 32px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.4);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        background:var(--bg);
+        color:var(--ink);
+        font:15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        -webkit-font-smoothing:antialiased;
+      }
+      .wrap{ max-width:440px; margin:0 auto; padding:20px 12px 40px; }
+      h1{ font-size:20px; line-height:1.3; margin:0 0 6px; letter-spacing:.01em; font-weight:700; }
+      .lede{ color:var(--body); margin:0 0 12px; font-size:13.5px; line-height:1.65; }
+      .lede b{ color:var(--ink); font-weight:600; }
+      .hints{ display:flex; flex-wrap:wrap; gap:5px; color:var(--muted); font-size:12px; margin:0 0 12px; padding:0; list-style:none; }
+      .hints li{ display:flex; align-items:center; gap:5px; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:3px 9px 3px 7px; }
+      .hints b{ color:var(--ink); font-weight:600; }
+      kbd{
+        font:12px ui-monospace, "SF Mono", Consolas, monospace;
+        background:var(--panel-2); border:1px solid var(--line); border-bottom-width:2px;
+        border-radius:5px; padding:0 5px; color:var(--ink);
+      }
+
+      /* ---------- softness variable control ---------- */
+      .varbar{
+        display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px;
+        background:var(--panel); border:1px solid var(--line); border-radius:12px;
+        padding:8px 12px 9px; margin:0 0 12px;
+      }
+      .varbar label{ display:flex; align-items:baseline; gap:7px; font-size:12.5px; font-weight:600; color:var(--ink); }
+      .varbar label code{
+        font:11.5px ui-monospace, "SF Mono", Consolas, monospace; font-weight:400;
+        color:var(--muted); background:var(--panel-2); border:1px solid var(--line);
+        border-radius:5px; padding:1px 6px;
+      }
+      .varbar input[type="range"]{ flex:1 1 110px; min-width:100px; accent-color:var(--accent); cursor:pointer; }
+      .varbar .varval{ font:12.5px ui-monospace, "SF Mono", Consolas, monospace; color:var(--ink); font-variant-numeric:tabular-nums; min-width:34px; text-align:right; }
+      .varbar .vardesc{ width:100%; font-size:12px; color:var(--muted); line-height:1.5; }
+
+      /* ---------- demo frame : dark, Codex-style (per reference) ---------- */
+      .frame{
+        background:#141414;
+        border:1px solid #2a2a2a;
+        border-radius:14px;
+        overflow:hidden;
+        color:#e8e8e8;
+        box-shadow:0 16px 40px rgba(0,0,0,.22), 0 2px 8px rgba(0,0,0,.12);
+        --pv-bg:#2e2e2e;
+        --pv-ink:#f5f5f5;
+        --pv-body:#c4c4c4;
+        --frame-line:#2c2c2c;
+        --frame-muted:#9a9a9a;
+        --wave-soft:.65;
+      }
+      .toolbar{
+        display:flex; flex-wrap:wrap; align-items:center; gap:5px;
+        padding:8px 8px 7px;
+        border-bottom:1px solid var(--frame-line);
+        background:#1a1a1a;
+      }
+      .status{ font-size:12px; color:var(--frame-muted); width:100%; font-variant-numeric:tabular-nums; padding:0 2px 1px; letter-spacing:.01em; }
+      .status b{ color:#ffffff; font-weight:650; }
+      .btn{
+        appearance:none; border:1px solid #363636; background:#242424;
+        color:#e8e8e8; border-radius:8px; padding:3px 8px; font-size:12.5px;
+        cursor:pointer; min-height:32px; display:inline-flex; align-items:center; gap:4px; flex:1; justify-content:center; white-space:nowrap;
+        transition:border-color .12s, background .12s;
+      }
+      .btn:hover{ border-color:#555555; }
+      .btn[aria-pressed="true"]{ background:#e8e8e8; border-color:#e8e8e8; color:#141414; }
+      .btn:disabled{ opacity:.45; cursor:default; }
+      .btn.primary{ background:#e8e8e8; border-color:#e8e8e8; color:#141414; }
+
+      .demo-body{ position:relative; display:flex; height:600px; background:#111111; }
+      .chat-wrap{ position:relative; flex:1; min-width:0; }
+      #chat{
+        height:100%; overflow-y:auto; overscroll-behavior:contain;
+        scrollbar-width:none; padding:10px 4px 28px 6px;
+      }
+      #chat::-webkit-scrollbar{ display:none; }
+
+      .msg{ padding:11px 10px 12px; border-radius:10px; scroll-margin-top:8px; }
+      .msg + .msg{ margin-top:1px; }
+      .frame .msg{ border-bottom:1px solid rgba(255,255,255,.045); border-radius:0; }
+      .frame .msg:last-child{ border-bottom:none; }
+      .frame .msg:hover{ background:rgba(255,255,255,.022); }
+      .msg-head{ display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+      .role{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; letter-spacing:.04em; }
+      .role i{ width:7px; height:7px; border-radius:50%; background:currentColor; display:inline-block; flex:0 0 auto; }
+      .role.user{ color:var(--role-user); }
+      .role.assistant{ color:var(--role-assistant); }
+      .role.tool{ color:var(--role-tool); }
+      .role.thinking{ color:var(--role-thinking); }
+      .msg-head time{ margin-left:auto; font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+      .tagbtn{
+        border:1px solid var(--line); background:transparent; color:var(--muted);
+        border-radius:999px; font-size:12px; padding:2px 10px; cursor:pointer; min-height:32px; opacity:.75;
+      }
+      .msg:hover .tagbtn, .tagbtn:focus-visible{ opacity:1; }
+      .tagbtn:hover{ color:var(--ink); border-color:var(--thumb); }
+      .msg h3{ font-size:15px; margin:0 0 4px; line-height:1.45; font-weight:650; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+      .tagchip{
+        width:10px; height:10px; border-radius:50%; padding:0; display:inline-block; flex:0 0 auto; cursor:default;
+      }
+      /* tag name appears only on hover, as a floating tip above the dot */
+      [data-tip]{ position:relative; }
+      [data-tip]::after{
+        content:attr(data-tip); position:absolute; bottom:calc(100% + 7px); left:50%;
+        transform:translateX(-50%) translateY(2px);
+        background:var(--ink); color:var(--bg); font-size:12px; font-weight:600; line-height:1.5;
+        padding:3px 9px; border-radius:6px; white-space:nowrap;
+        opacity:0; pointer-events:none; transition:opacity .12s, transform .12s; z-index:80;
+      }
+      [data-tip]:hover::after, [data-tip]:focus-visible::after{ opacity:1; transform:translateX(-50%) translateY(0); }
+      [data-tip].tip-below::after{ bottom:auto; top:calc(100% + 7px); transform:translateX(-50%) translateY(-2px); }
+      [data-tip].tip-below:hover::after, [data-tip].tip-below:focus-visible::after{ transform:translateX(-50%) translateY(0); }
+      .frame .role.user{ color:#6aa6dd; }
+      .frame .role.assistant{ color:#5cb98a; }
+      .frame .role.tool{ color:#dda53a; }
+      .frame .role.thinking{ color:#9aa392; }
+      .frame .msg h3{ color:#f2f2f2; }
+      .frame .msg-head time{ color:var(--frame-muted); }
+      .frame .tagbtn{ border-color:#363636; color:var(--frame-muted); }
+      .frame .tagbtn:hover{ color:#ffffff; border-color:#555555; }
+      .msg p{ margin:0 0 5px; color:var(--body); font-size:13.5px; line-height:1.65; }
+      .frame .msg p{ color:#d2d2d2; font-size:13.8px; line-height:1.7; }
+      .msg p:last-child{ margin-bottom:0; }
+      .msg pre{
+        margin:9px 0 3px; background:var(--code-bg); border-radius:8px; padding:10px 12px;
+        font:12.5px/1.6 ui-monospace, "SF Mono", Consolas, monospace; color:var(--body);
+        overflow-x:auto; white-space:pre;
+      }
+      .frame .msg pre{ background:#1b1b1b; color:#d2d2d2; border:1px solid #2b2b2b; border-radius:9px; }
+      .msg.flash{ animation:flash 1.5s ease-out; }
+      @keyframes flash{
+        0%{ background:var(--accent-soft); box-shadow:inset 0 0 0 1.5px var(--accent); }
+        55%{ background:var(--accent-soft); box-shadow:inset 0 0 0 1.5px var(--accent); }
+        100%{ background:transparent; box-shadow:inset 0 0 0 0 transparent; }
+      }
+      .caret::after{ content:"▍"; color:var(--accent); animation:blink 1s steps(1) infinite; }
+      .frame .caret::after{ color:#ffffff; }
+      .frame .msg.flash{ animation:flashDark 1.5s ease-out; }
+      @keyframes flashDark{
+        0%{ background:rgba(255,255,255,.09); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.65); }
+        55%{ background:rgba(255,255,255,.09); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.65); }
+        100%{ background:transparent; box-shadow:inset 0 0 0 0 transparent; }
+      }
+      #preview [data-tip]::after, #menu [data-tip]::after{ background:#101010; color:#ffffff; box-shadow:inset 0 0 0 1px rgba(255,255,255,.18); }
+      @keyframes blink{ 50%{ opacity:0; } }
+
+      /* back-to-latest pill */
+      #pill{
+        position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
+        background:#2e2e2e; color:#f2f2f2; border:1px solid #454545; border-radius:999px;
+        padding:7px 16px; font-size:13px; cursor:pointer; min-height:38px;
+        box-shadow:0 12px 32px rgba(0,0,0,.55); white-space:nowrap; z-index:5;
+        display:none;
+      }
+      #pill.show{ display:block; animation:pillIn .18s ease-out; }
+      @keyframes pillIn{ from{ opacity:0; transform:translateX(-50%) translateY(8px); } to{ opacity:1; transform:translateX(-50%) translateY(0); } }
+
+      /* ---------- rail : ultra-narrow, Codex-style ticks ----------
+         Relative, in-flow layout (no absolute / fixed positioning):
+         the rail is a normal flex item stuck to the right side of the
+         conversation area and moves with the page; ticks are
+         position:relative elements laid out in a column inside it.
+         Tick height is now 3px (60% of the previous 5px); the pitch
+         stays 15px (was 6px), so the whole tick column is still
+         2.5x its former height. */
+      #rail{
+        position:relative; flex:0 0 18px; width:18px; align-self:stretch;
+        background:transparent; border-left:none;
+        cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none;
+        outline:none;
+      }
+      #rail:focus-visible{ box-shadow:inset 0 0 0 2px var(--accent); }
+      #rail.rail-hidden{ display:none !important; }
+      /* drag thumb hidden by design — dragging still works anywhere on the rail */
+      #thumb{ display:none !important; }
+      #ticks{
+        position:relative; display:flex; flex-direction:column; align-items:center;
+        width:100%; padding-top:14px; gap:12px; /* gap 12 + tick 3 = 15px pitch */
+      }
+      .tick{
+        position:relative; flex:0 0 auto;
+        /* rest width is uniform for every node: state classes below
+           change colour / glow / opacity only, never width. Width
+           departs from 7px only while the pointer passes: the tick
+           nearest the pointer doubles to 14px, the rest pick up a
+           smoothly decaying share, and the transition is long and
+           soft so the widening hands over instead of stepping. */
+        width:7px; height:3px; border-radius:3px; background:#5a5a5a; z-index:2;
+        transition:width calc(.16s + var(--wave-soft, .65) * .34s) cubic-bezier(.25,.8,.3,1), height .18s cubic-bezier(.22,.8,.36,1), transform .26s cubic-bezier(.22,.8,.36,1), background .12s, opacity .12s, box-shadow .15s;
+        pointer-events:none;
+        will-change:width, transform;
+      }
+      .tick.inview{ background:#7d7d7d; }
+      .tick.current{ background:#ffffff; height:3px; box-shadow:0 0 7px rgba(255,255,255,.5); }
+      .tick.hover{ background:#ffffff; height:3px; box-shadow:0 0 7px rgba(255,255,255,.55); }
+      .tick.dim{ opacity:.14; box-shadow:none !important; }
+
+      /* ---------- preview card & tag menu : reference style ----------
+         Dark charcoal card, large radius, no border. First line is the
+         node title — bold, single line, truncated — with a bookmark icon
+         at the top-right (outline = untagged, filled white = tagged,
+         exactly the two states in the reference screenshots). Below it,
+         three lines of grey excerpt. Tag dots + icon-only jump live in
+         one quiet footer row so the card reads like the reference. */
+      #preview{
+        position:absolute; right:26px; width:min(336px, calc(100vw - 46px)); z-index:30;
+        background:var(--pv-bg); border:none; border-radius:18px;
+        box-shadow:0 20px 48px rgba(0,0,0,.6), 0 3px 10px rgba(0,0,0,.42);
+        padding:16px 18px 13px;
+        opacity:0; pointer-events:none; transform:translateX(4px);
+        transition:opacity .13s, transform .13s;
+        color:var(--pv-ink);
+      }
+      #preview.show{ opacity:1; pointer-events:auto; transform:translateX(0); }
+      #preview .pv-top{ display:flex; align-items:flex-start; gap:10px; margin-bottom:5px; }
+      #preview h4{
+        margin:0; flex:1; min-width:0; font-size:14.5px; font-weight:700; line-height:1.45; color:var(--pv-ink);
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      #preview .pv-bookmark{
+        flex:0 0 auto; width:32px; height:32px; min-height:32px; margin:-5px -6px 0 0; padding:0;
+        border:none; background:transparent; color:#d8d8d8; cursor:pointer;
+        display:inline-flex; align-items:center; justify-content:center; border-radius:8px;
+      }
+      #preview .pv-bookmark:hover{ color:#ffffff; background:rgba(255,255,255,.08); }
+      #preview .pv-bookmark svg{ width:17px; height:17px; display:block; }
+      #preview .pv-excerpt{ margin:0 0 11px; font-size:13.5px; line-height:1.7; color:var(--pv-body); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+      #preview .pv-foot{ display:flex; align-items:center; gap:2px; border-top:1px solid rgba(255,255,255,.09); padding-top:8px; }
+      #preview .pv-jump{
+        width:32px; height:32px; min-height:32px; border:none; border-radius:50%; background:transparent; color:#d8d8d8;
+        font-size:15px; line-height:1; padding:0; cursor:pointer; margin-left:auto;
+        display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+      }
+      #preview .pv-jump:hover{ background:rgba(255,255,255,.1); color:#ffffff; }
+      #menu button.m-jump{
+        width:32px; height:32px; min-height:32px; padding:0; margin:2px 6px 4px;
+        border-radius:50%; background:transparent; color:#d8d8d8;
+        display:inline-flex; align-items:center; justify-content:center; font-size:16px; line-height:1;
+      }
+      #menu button.m-jump:hover{ background:rgba(255,255,255,.1); color:#ffffff; }
+      .tagrow{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+      .tagrow .lab{ font-size:12px; color:var(--frame-muted, var(--muted)); margin-right:2px; }
+      #preview .tagrow .lab{ color:#8f8f8f; }
+      #preview .tagopt[aria-pressed="true"]{ background:rgba(255,255,255,.1); box-shadow:inset 0 0 0 1px currentColor; }
+      #preview .tagopt.clear{ border-color:rgba(255,255,255,.22); background:transparent; color:#d8d8d8; }
+      .tagopt{
+        border:1px solid transparent; background:transparent; color:var(--ink);
+        border-radius:50%; width:32px; height:32px; min-height:32px; padding:0; cursor:pointer;
+        display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+      }
+      .tagopt i{ width:13px; height:13px; border-radius:50%; display:inline-block; transition:transform .12s; }
+      .tagopt:hover i{ transform:scale(1.3); }
+      .tagopt[aria-pressed="true"]{ border-color:currentColor; background:var(--panel); box-shadow:inset 0 0 0 1px currentColor; }
+      .tagopt.clear{
+        width:auto; height:32px; border-radius:999px; border:1px solid var(--line);
+        background:var(--panel-2); font-size:12.5px; padding:4px 11px;
+      }
+
+      #menu{
+        position:absolute; z-index:40; min-width:176px;
+        background:#2e2e2e; border:none; border-radius:14px;
+        box-shadow:0 18px 44px rgba(0,0,0,.55), 0 3px 10px rgba(0,0,0,.4); padding:5px; display:none;
+        color:#f2f2f2;
+      }
+      #menu.show{ display:block; }
+      #menu .m-title{ font-size:12px; color:#9a9a9a; padding:6px 9px 4px; }
+      #menu button{
+        display:flex; align-items:center; gap:8px; width:100%; text-align:left;
+        border:none; background:transparent; color:#f2f2f2; font-size:13.5px;
+        padding:7px 9px; border-radius:6px; cursor:pointer; min-height:38px;
+      }
+      #menu button:hover{ background:rgba(255,255,255,.08); }
+      #menu button i{ width:9px; height:9px; border-radius:50%; display:inline-block; flex:0 0 auto; }
+      #menu hr{ border:none; border-top:1px solid rgba(255,255,255,.1); margin:4px 2px; }
+      #menu .m-dots{ display:flex; gap:4px; align-items:center; padding:0 6px 4px; }
+      #menu .m-dots .tagopt{ width:32px; flex:0 0 32px; padding:0; justify-content:center; min-height:32px; height:32px; }
+
+      /* ---------- notes ---------- */
+      .notes{ margin-top:26px; }
+      .notes h2{ font-size:16.5px; margin:0 0 4px; font-weight:700; }
+      .notes .sub{ color:var(--muted); margin:0 0 12px; font-size:13px; line-height:1.6; }
+      .grid{ display:grid; grid-template-columns:1fr; gap:10px; }
+      .card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 14px 11px; }
+      .card h3{ margin:0 0 8px; font-size:14.5px; font-weight:650; }
+      .card p{ margin:0 0 8px; font-size:13.5px; color:var(--body); }
+      .card pre{
+        margin:0 0 8px; background:var(--code-bg); border-radius:8px; padding:10px 12px;
+        font:12px/1.65 ui-monospace, "SF Mono", Consolas, monospace; color:var(--body); overflow-x:auto;
+      }
+      .pitfalls{ margin:10px 0 0; padding:12px 14px 12px 30px; background:var(--panel); border:1px solid var(--line); border-radius:10px; font-size:13px; color:var(--body); }
+      .pitfalls li{ margin:4px 0; }
+      .pitfalls b{ color:var(--ink); }
+
+      @media (max-width:760px){
+        .demo-body{ height:68vh; min-height:460px; }
+        .wrap{ padding:16px 10px 36px; }
+        .msg pre, .card pre{ white-space:pre-wrap; overflow-wrap:anywhere; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .msg.flash{ animation:none; background:var(--accent-soft); }
+        #pill, #preview{ transition:none; }
+        .tick{ transition:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>对话节点滚动条 · 交互演示</h1>
+      <p class="lede"><b>极窄贴边条：</b>右侧 rail 仅 18px、背板透明、无拖动钮。rail 与 tick 都是<b>相对定位</b>：rail 是对话区右侧的普通流内列，随页面走、不做绝对 / 固定悬浮；tick 在列内依次排布。整体放大到原来的 <b>2.5 倍</b>：间距 15px、节点列总高恒为原 2.5 倍；tick 高 <b>3px</b>（上一版 5px 的 60%），<b>正常状态下所有 tick 宽度统一为 7px</b>，当前 / 已标记 / 可见只靠颜色、光晕和透明度区分，不靠长度。滑过时<b>焦点归集</b>：指针附近的节点像被磁吸一样向指针靠拢、间距收紧（只走 transform，不动流内布局），同时<b>离指针最近的那根 tick 增宽一倍</b>（7px → 14px），其余 tick 只按距离衰减分到一点宽度——指针在两个节点之间移动时，增宽量从一根平滑交接到下一根，不跳变；衰减的陡缓由一个<b>缓和变量</b>控制（下方滑杆可调，0 最陡、1 最缓）；悬停浮出深色预览卡（标题 + 三行摘要 + 书签 / 棕灰三色标签点 / ↩ 返点）。内容不足一屏时整条 rail 自动隐藏。对话仍用原生滚动，条子只管看位置、跳位置。</p>
+      <ul class="hints">
+        <li><b>拖</b> 右侧透明 rail 任意处 scrub（无拖动钮）</li>
+        <li><b>滑过</b> rail 看节点向指针归集 + 最近节点增宽一倍</li>
+        <li><b>悬停</b> 小横线看预览卡片</li>
+        <li><b>点击</b> 小横线跳回该节点</li>
+        <li><b>右键</b> 小横线打标签（棕灰三色点，悬停看名称）</li>
+        <li><kbd>[</kbd> <kbd>]</kbd> 上 / 下一个节点</li>
+      </ul>
+
+      <div class="varbar">
+        <label for="waveSoft"><span>宽度曲线缓和变量</span><code>waveSoftness</code></label>
+        <input type="range" id="waveSoft" min="0" max="100" step="1" value="65" aria-label="按钮宽度曲线缓和程度，0 最陡，100 最缓和" />
+        <span class="varval" id="waveSoftVal">0.65</span>
+        <span class="vardesc">离鼠标最近的 tick 始终增宽一倍（14px）；这个变量管其余 tick 的衰减：越大衰减越缓、相邻节点之间交接越平滑、宽度过渡更慢；拖到 0 则只有最近的那根明显变宽。</span>
+      </div>
+
+      <div class="frame">
+        <div class="toolbar">
+          <span class="status" id="status">加载中…</span>
+          <button class="btn" id="btnPrev" type="button">↑ 上一节点</button>
+          <button class="btn" id="btnNext" type="button">↓ 下一节点</button>
+          <button class="btn" id="btnFilter" type="button" aria-pressed="false">只看标记</button>
+          <button class="btn primary" id="btnAdd" type="button">＋ 模拟新消息</button>
+        </div>
+        <div class="demo-body" id="demoBody">
+          <div class="chat-wrap">
+            <div id="chat" aria-label="模拟对话"></div>
+            <button id="pill" type="button">↓ 回到最新</button>
+          </div>
+          <div id="rail" tabindex="0" role="slider" aria-label="对话节点导航条，用上下方向键切换节点" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
+            <div id="thumb"></div>
+            <div id="ticks"></div>
+          </div>
+          <div id="preview" role="dialog" aria-label="节点预览"></div>
+          <div id="menu" role="menu"></div>
+        </div>
+      </div>
+
+      <section class="notes">
+        <h2>搬进 WEBV2 的实现要点</h2>
+        <p class="sub">框架无关：React 是一个 <b>ScrollRail</b> 组件 + <b>useScrollSync</b> hook，Vue 是同名 composable，核心都是下面这套位置映射。</p>
+        <div class="grid">
+          <div class="card">
+            <h3>1 · 数据模型：一个节点一份元数据</h3>
+            <p>标签、摘要都挂在节点数据上，不进 DOM 结构。标签变了只重画对应的 tick。</p>
+            <pre>type ChatNode = {
+  id: string;
+  role: 'user' | 'assistant'
+      | 'tool' | 'thinking';
+  title: string;    // 预览标题
+  excerpt: string;  // 前 80 字摘要
+  createdAt: number;
+  tag?: { label: string;
+          color: string };
+};</pre>
+          </div>
+          <div class="card">
+            <h3>2 · 位置映射：全部是比例换算</h3>
+            <p>rail 是对话区右侧的流内列（position: relative），tick 同样相对定位、在列内按固定间距均匀排，不用绝对 / 固定定位。间距 15px 中心距（节点列总高为原尺寸 2.5 倍），tick 高 3px；tick 的 Y 从它在流内的真实位置量回，节点的 offsetTop 仍用于点击返点，thumb 是视口的缩影（本演示已隐藏）。</p>
+            <pre>thumbTop = scrollTop / scrollHeight × railH
+thumbH   = clientHeight / scrollHeight × railH
+tickY    = tick 在 rail 流内的实测中心
+           间距 15px（原 6px 的 2.5 倍），tickH 3px
+
+拖拽反推：
+scrollTop = pointerY / railH × scrollHeight
+
+返点：
+scroller.scrollTo({
+  top: node.offsetTop - 8,
+  behavior: 'smooth' })
+
+最近节点增宽 · 缓和变量 s（0–1）：
+静止宽度统一 base = 7（所有节点一致）
+最近 tick：w = 14 = base × 2（增宽一倍）
+其余 tick：w = base + base × exp(−(d/σ)²)
+σ = 11 + 7s（越大衰减越缓、交接越平滑）
+指针 Y 经 rAF 逐帧插值（×0.35 收敛）
+过渡时长 = .16s + s × .34s（--wave-soft）</pre>
+          </div>
+          <div class="card">
+            <h3>3 · 组件拆分：滚动和标记解耦</h3>
+            <p>容器照常原生滚动，只藏掉原生条；rail 不碰滚动逻辑以外的东西。</p>
+            <pre>ScrollRail      只画 tick / thumb
+                事件按坐标往外抛
+useScrollSync   scroll 监听 + rAF
+                节流 + 位置换算
+useNodeIndex    ResizeObserver
+                测 offsetTop 建索引
+
+标签 / 筛选 / prev-next
+→ 全是对节点表的操作</pre>
+          </div>
+        </div>
+        <ul class="pitfalls">
+          <li><b>流式追加后必须重测</b>：内容一长 scrollHeight 就变，offsetTop 全表失效——用 ResizeObserver 盯内容根节点，本演示里点「模拟新消息」就能看到 tick 实时重排。</li>
+          <li><b>scroll 事件用 rAF 节流</b>：一帧可能触发多次，换算和 DOM 写入都收进 requestAnimationFrame。</li>
+          <li><b>tick 不逐个绑监听</b>：rail 上只挂一个 pointermove，按坐标命中最近的 tick；节点上千也不怕。</li>
+          <li><b>焦点归集只走 transform</b>：滑过时节点向指针靠拢用 translateY 实现，不改流内布局；偏移按高斯衰减算（越近拉得越狠、间距收紧但不重叠），命中和预览定位都按「自然位置 + 当前偏移」对齐，测量自然位置时别读被 transform 污染的 rect。</li>
+          <li><b>跟随锁定</b>：离底部 &lt; 24px 才算「在底部」，新消息才自动跟随；往上翻历史就停住，靠「回到最新」药丸召回——本演示同样实现了。</li>
+          <li><b>藏原生条别禁滚动</b>：<b>scrollbar-width: none</b> + <b>::-webkit-scrollbar { display:none }</b>，滚轮和触摸原样保留。</li>
+        </ul>
+      </section>
+    </div>
+
+    <script>
+    (function(){
+      "use strict";
+      var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      var TAGS = [
+        { key:"key",    label:"重点", color:"#9a7b63" },
+        { key:"done",   label:"结论", color:"#7d7268" },
+        { key:"todo",   label:"待办", color:"#c2b2a0" }
+      ];
+      function tagByKey(k){ for (var i=0;i<TAGS.length;i++) if (TAGS[i].key===k) return TAGS[i]; return null; }
+      var ROLE_LABEL = { user:"用户", assistant:"助手", tool:"工具", thinking:"思考" };
+
+      var nodes = [
+        { id:"n1", role:"user", time:"14:02", title:"右边那排小横线是什么？",
+          body:"截图里对话区右侧贴边有一排小横线，还能弹出预览卡。我想在工作台里复刻一个：可滑动、可预览、可打标签、每个节点都能返点。" },
+        { id:"n2", role:"assistant", time:"14:02", title:"结论：别改滚动本身",
+          body:"容器照常用原生滚动——滚轮、触摸、惯性全保留，只藏掉原生条，旁边单独画一条 rail。所有功能本质都是「位置映射」：offsetTop ÷ scrollHeight，就是节点在 rail 上的位置。" },
+        { id:"n3", role:"thinking", time:"14:03", title:"思考：什么时候测位置",
+          body:"offsetTop 要等布局完成才准；图片、代码块、流式文本都会改高度。所以测量挂 ResizeObserver，内容一变就重测，不能只在渲染完测一次。" },
+        { id:"n4", role:"assistant", time:"14:03", title:"数据模型先定下来",
+          body:"每个对话节点存一份元数据，标签和摘要都挂在这里，DOM 只是它的渲染结果：",
+          code:"type ChatNode = {\n  id: string;\n  role: 'user' | 'assistant' | 'tool' | 'thinking';\n  title: string;\n  excerpt: string;\n  tag?: { label: string; color: string };\n};" },
+        { id:"n5", role:"user", time:"14:05", title:"当前 tick 为什么更亮？",
+          body:"有一根横线明显比别的亮，还跟着滚动位置走。所有横线宽度都一样，它是怎么靠颜色区分出来的？" },
+        { id:"n6", role:"assistant", time:"14:05", title:"当前态 = 视口所在节点", tag:"done",
+          body:"按滚动探针（视口上方 38% 处）命中的节点就是当前节点：它的 tick 变白并带轻微光晕。所有 tick 静止时等宽 7px，当前态只靠颜色和光晕区分，不拉长。视口比例同理可算 thumb（本演示按要求隐藏）：",
+          code:"thumbTop = scrollTop / scrollHeight × railH\nthumbH   = clientHeight / scrollHeight × railH" },
+        { id:"n7", role:"tool", time:"14:06", title:"运行：实测三个节点的 offsetTop",
+          body:"在演示容器里量了一次，结果和 tick 的位置一一对应：",
+          code:"#1 用户提问      offsetTop = 10\n#6 thumb 公式    offsetTop = 812\n#12 落点闪光     offsetTop = 1904\nscrollHeight = 3260" },
+        { id:"n8", role:"assistant", time:"14:06", title:"拖拽：指针坐标反推 scrollTop",
+          body:"不用真去「拖」内容：把指针在 rail 上的 y 按比例反推成 scrollTop 写回去即可。Pointer Events + setPointerCapture，滑出 rail 也不丢拖拽；在 rail 上按住滑动就是 scrub。" },
+        { id:"n9", role:"user", time:"14:08", title:"悬停的预览卡怎么做？",
+          body:"停在某根横线上就弹出一张卡，有标题和摘要。是每个 tick 单独绑事件吗？节点多了会不会很重？" },
+        { id:"n10", role:"assistant", time:"14:08", title:"预览：委托 + 坐标命中",
+          body:"不逐个绑。rail 只挂一个 pointermove，按 y 找最近的 tick，命中就把 title / excerpt 填进一张全局复用的卡片。卡片里顺带放书签、三色标签点和 ↩ 返点，悬停不断线。" },
+        { id:"n11", role:"assistant", time:"14:09", title:"标签只存元数据",
+          body:"打标签 = 往 node.tag 写 { label, color }。只保留三色点，统一棕灰色系：深棕「重点」、灰棕「结论」、浅褐「待办」——不显示文字，悬停圆点才出名称。tick 换成标签色并带同色微光，标题旁挂同色点；清除就是置空。右键 tick 或点消息右上角「标签」都能改。" },
+        { id:"n12", role:"user", time:"14:11", title:"点 tick 跳回去，落点怎么确认？",
+          body:"长对话里点 tick 跳回某个节点，滚动停下来的那一刻，我怎么知道落对了地方？" },
+        { id:"n13", role:"assistant", time:"14:11", title:"返点：平滑滚动 + 落点闪光",
+          body:"每个节点都有 offsetTop，天然就是锚点：scrollTo 到 offsetTop - 8，再给目标节点加一个 1.5 秒的闪光描边确认落点。现在就可以点任意一根 tick 试——包括这一条。" },
+        { id:"n14", role:"tool", time:"14:12", title:"运行：ResizeObserver 已挂载",
+          body:"监听目标：对话内容根节点。最近一次触发原因：代码块高度变化，已重测 18 个节点的 offsetTop，tick 位置已同步。" },
+        { id:"n15", role:"assistant", time:"14:13", title:"流式追加：边生成边重测",
+          body:"回复逐字往外蹦，高度一直在变；只在完成时测一次，中途 tick 全是错位的。做法是追加中节流重测、完成后再定版。点「模拟新消息」能看到 tick 随文字实时重排。" },
+        { id:"n16", role:"user", time:"14:15", title:"节点上千个会不会卡？",
+          body:"长会话几百上千个节点很常见。tick 全画出来、每次滚动都重算，会不会掉帧？" },
+        { id:"n17", role:"assistant", time:"14:15", title:"tick 只渲染，监听只挂一个", tag:"key",
+          body:"tick 只是 3px 高的 div，上千个也没压力；贵的是监听和布局读取——所以监听只挂 rail、offsetTop 只在 ResizeObserver 里批量读，scroll 换算收进 rAF，一帧最多算一次。" },
+        { id:"n18", role:"assistant", time:"14:16", title:"跟随锁定：离底 24px 才跟随",
+          body:"stickToBottom：离底部 < 24px 才算在底部，新消息自动跟随；往上翻历史就解锁、位置不动，底部弹出「回到最新」。往上滚一段再点「模拟新消息」就能看到。" }
+      ];
+
+      var extraQueue = [
+        { role:"user", time:"14:18", title:"标签筛选加上了吗？",
+          body:"标记多了以后，我想只沿着标过的节点跳，不要在几百根横线里找。工具栏那个「只看标记」就是干这个的？" },
+        { role:"assistant", time:"14:18", title:"只看标记：未标记 tick 变淡",
+          body:"对。开启后未标记的 tick 变淡变短，上 / 下一节点只在已标记节点之间跳。筛选只改 rail 的呈现和导航集合，滚动位置本身不动。", tag:"done" },
+        { role:"tool", time:"14:19", title:"运行：演示构建通过",
+          body:"节点索引重建完成，rail 事件委托正常，控制台无错误。" },
+        { role:"assistant", time:"14:20", title:"收尾：药丸和快捷键都齐了",
+          body:"到这里四个功能都齐了：可拖（thumb + scrub）、可预览（悬停卡片）、可标签（右键或按钮）、可返点（点击 + [ ] 快捷键）。演示消息发完了，可以往上翻翻，用 tick 把每个节点再点一遍。" }
+      ];
+
+      /* ---------- DOM ---------- */
+      var chat = document.getElementById("chat");
+      var rail = document.getElementById("rail");
+      var thumb = document.getElementById("thumb");
+      var ticksLayer = document.getElementById("ticks");
+      var preview = document.getElementById("preview");
+      var menu = document.getElementById("menu");
+      var pill = document.getElementById("pill");
+      var statusEl = document.getElementById("status");
+      var demoBody = document.getElementById("demoBody");
+      var btnAdd = document.getElementById("btnAdd");
+      var btnFilter = document.getElementById("btnFilter");
+
+      var elById = {};    // id -> message element
+      var tickById = {};  // id -> tick element
+      var filterOn = false;
+      var stick = true;
+      var newCount = 0;
+      var currentId = null;
+      var hoverId = null;
+      var waveY = null; // smoothed pointer Y in rail coords for wave-widen effect, null = no wave
+      var waveTargetY = null; // where the pointer actually is; waveY eases toward it frame by frame
+      var waveRaf = null;
+      /* Width smoothing: pointermove only records a target. This rAF
+         loop eases the smoothed pointer Y toward it (35% of the
+         remaining distance per frame) and repaints, so tick widths
+         glide continuously as the pointer crosses them instead of
+         jumping to a new value on every pointer event. */
+      function startWaveAnim(){
+        if (waveRaf !== null) return;
+        var step = function(){
+          waveRaf = null;
+          if (waveTargetY === null) return;
+          if (waveY === null) waveY = waveTargetY;
+          else {
+            var d = waveTargetY - waveY;
+            waveY = Math.abs(d) < 0.2 ? waveTargetY : waveY + d * 0.35;
+          }
+          refreshTicks();
+          if (waveY !== waveTargetY) waveRaf = requestAnimationFrame(step);
+        };
+        waveRaf = requestAnimationFrame(step);
+      }
+      var waveSoftness = 0.65; // 缓和变量: width-curve softness as the pointer approaches, 0 = steepest, 1 = gentlest (slider above the frame, mirrored to CSS --wave-soft)
+      var pvPinned = false; // pointer is over the preview card
+
+      function excerptOf(n){ return (n.body || "").replace(/\s+/g, " ").slice(0, 96); }
+
+      function buildMsg(n){
+        var art = document.createElement("article");
+        art.className = "msg"; art.id = "msg-" + n.id;
+        var head = document.createElement("div"); head.className = "msg-head";
+        var role = document.createElement("span"); role.className = "role " + n.role;
+        role.innerHTML = "<i></i>" + ROLE_LABEL[n.role];
+        var tagBtn = document.createElement("button");
+        tagBtn.type = "button"; tagBtn.className = "tagbtn"; tagBtn.textContent = "标签";
+        tagBtn.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          var r = tagBtn.getBoundingClientRect(), b = demoBody.getBoundingClientRect();
+          openMenu(n.id, r.left - b.left - 60, r.bottom - b.top + 6);
+        });
+        var time = document.createElement("time"); time.textContent = n.time;
+        head.appendChild(role); head.appendChild(tagBtn); head.appendChild(time);
+        var h = document.createElement("h3");
+        var titleSpan = document.createElement("span"); titleSpan.textContent = n.title;
+        h.appendChild(titleSpan);
+        if (n.tag){
+          var t = tagByKey(n.tag);
+          if (t){ var chip = document.createElement("span"); chip.className = "tagchip"; chip.style.background = t.color; chip.setAttribute("data-tip", t.label); chip.title = t.label; chip.setAttribute("aria-label", "标签：" + t.label); h.appendChild(chip); }
+        }
+        art.appendChild(head); art.appendChild(h);
+        var bodyDiv = document.createElement("div"); bodyDiv.className = "msg-body";
+        (n.body || "").split("\n").forEach(function(line){
+          if (!line) return;
+          var p = document.createElement("p"); p.textContent = line; bodyDiv.appendChild(p);
+        });
+        art.appendChild(bodyDiv);
+        if (n.code){
+          var pre = document.createElement("pre"); pre.textContent = n.code; art.appendChild(pre);
+        }
+        n._titleSpan = titleSpan; n._h = h; n._bodyDiv = bodyDiv;
+        return art;
+      }
+
+      function refreshChip(n){
+        var old = n._h.querySelector(".tagchip");
+        if (old) old.remove();
+        if (n.tag){
+          var t = tagByKey(n.tag);
+          if (t){ var chip = document.createElement("span"); chip.className = "tagchip"; chip.style.background = t.color; chip.setAttribute("data-tip", t.label); chip.title = t.label; chip.setAttribute("aria-label", "标签：" + t.label); n._h.appendChild(chip); }
+        }
+      }
+
+      function buildTick(n){
+        var d = document.createElement("div");
+        d.className = "tick"; d.dataset.id = n.id;
+        ticksLayer.appendChild(d);
+        return d;
+      }
+
+      nodes.forEach(function(n){
+        var el = buildMsg(n); chat.appendChild(el); elById[n.id] = el;
+        tickById[n.id] = buildTick(n);
+      });
+
+      /* ---------- measure & layout ---------- */
+      /* Ticks are position:relative, laid out in normal flow inside the
+         rail (flex column on the right side of the conversation area) —
+         no absolute/fixed positioning. Pitch stays 15px (was 6px),
+         so the tick column's total height is always 2.5x; tick height
+         is 3px, 60% of the previous 5px.
+         Each tick's centre Y is read back from its real flow position
+         relative to the rail, so hit-testing follows the layout. */
+      var TICK_H = 3, TICK_PITCH = 15, TICK_TOP = 15.5;
+      function tickCenterPx(n){
+        if (typeof n.tickY === "number") return n.tickY;
+        var i = nodes.indexOf(n);
+        return TICK_TOP + (i < 0 ? 0 : i) * TICK_PITCH;
+      }
+      /* Focus gathering: how far a tick at natural centre y0 is pulled
+         toward the pointer. Displacement = distance-to-pointer x a
+         gaussian falloff (sigma ~5 pitches), capped at 52% of the
+         distance, so ticks bunch up around the pointer — spacing
+         compresses to about half near the focus — without ever
+         crossing or collapsing onto one point. Applied purely as a
+         translateY transform: the in-flow layout (relative rail,
+         15px pitch) never moves. */
+      function focusOffsetFor(y0, py){
+        if (py === undefined) py = waveY;
+        if (py === null || REDUCED) return 0;
+        var d = py - y0;
+        var sigma = 78;
+        var f = 0.52 * Math.exp(-(d * d) / (2 * sigma * sigma));
+        var dy = d * f;
+        return Math.abs(dy) < 0.15 ? 0 : dy;
+      }
+      function effTickY(n){ return tickCenterPx(n) + (n._dy || 0); }
+      function hasOverflow(){ return chat.scrollHeight > chat.clientHeight + 2; }
+      function measure(){
+        nodes.forEach(function(n, i){
+          var el = elById[n.id];
+          n.top = el.offsetTop; n.h = el.offsetHeight;
+          /* natural centre from the flow layout itself (padding-top
+             14px + half the 3px tick, then one 15px pitch per node).
+             Never read the tick's rect here: once focus gathering
+             applies translateY, getBoundingClientRect would feed the
+             displacement back into the "natural" position and the
+             ticks would drift on every re-measure. */
+          n.tickY = TICK_TOP + i * TICK_PITCH;
+        });
+        // hide whole rail when article is too short to scroll
+        var overflow = hasOverflow();
+        rail.classList.toggle("rail-hidden", !overflow);
+        rail.setAttribute("aria-hidden", String(!overflow));
+        if (!overflow){ hidePreview(); closeMenu(); }
+        layoutThumb(); updateCurrent(); refreshTicks(); updateStatus();
+      }
+      function layoutThumb(){
+        var sh = chat.scrollHeight, ch = chat.clientHeight;
+        if (sh <= ch){ thumb.style.display = "none"; return; }
+        thumb.style.display = "";
+        thumb.style.top = (chat.scrollTop / sh * 100) + "%";
+        thumb.style.height = Math.max(24, ch / sh * rail.clientHeight) + "px";
+      }
+      function visibleSet(){
+        var st = chat.scrollTop, sb = st + chat.clientHeight, set = {};
+        nodes.forEach(function(n){ if (n.top + n.h > st && n.top < sb) set[n.id] = true; });
+        return set;
+      }
+      function refreshTicks(){
+        var vis = visibleSet();
+        nodes.forEach(function(n){
+          var tk = tickById[n.id], t = n.tag ? tagByKey(n.tag) : null;
+          tk.classList.toggle("inview", !!vis[n.id]);
+          tk.classList.toggle("current", n.id === currentId);
+          tk.classList.toggle("hover", n.id === hoverId);
+          tk.classList.toggle("dim", filterOn && !t);
+          tk.style.background = t ? t.color : "";
+          tk.style.boxShadow = (filterOn && !t) ? "none" : (t ? "0 0 6px " + t.color + "66" : "");
+          // rest width is uniform for every node — current / tagged /
+          // in-view / dimmed read through colour, glow and opacity
+          // only, never through width. Width departs from this shared
+          // base only while the pointer's wave passes over the tick.
+          var base = 7;
+          if ((n.id === currentId || n.id === hoverId) && !t) tk.style.background = "#ffffff";
+          // nearest-tick widening: the tick closest to the pointer
+          // doubles (7px -> 14px); every other tick gets only a
+          // gaussian-decayed share of that extra width, so as the
+          // pointer crosses the midpoint between two ticks the
+          // widening hands over smoothly instead of jumping.
+          // waveSoftness (0..1) widens sigma — larger = gentler
+          // decay and a slower width transition (the .tick
+          // transition duration reads the same value via --wave-soft)
+          var w = base;
+          if (waveY !== null){
+            var d = Math.abs(tickCenterPx(n) - waveY);
+            var sigma = 11 + waveSoftness * 7;
+            var f = Math.exp(-(d * d) / (sigma * sigma));
+            if (f > 0.004) w = base + f * base; // peak: base + base = 2x at d = 0
+          }
+          tk.style.width = w.toFixed(1) + "px";
+          // focus gathering: pull the tick toward the pointer
+          var dy = focusOffsetFor(tickCenterPx(n));
+          n._dy = dy;
+          tk.style.transform = dy ? "translateY(" + dy.toFixed(1) + "px)" : "";
+        });
+      }
+      function updateCurrent(){
+        var probe = chat.scrollTop + chat.clientHeight * 0.38, cur = nodes[0];
+        for (var i = 0; i < nodes.length; i++){ if (nodes[i].top <= probe) cur = nodes[i]; else break; }
+        if (cur && cur.id !== currentId){
+          currentId = cur.id;
+          rail.setAttribute("aria-valuenow", String(nodes.indexOf(cur) + 1));
+          rail.setAttribute("aria-valuemax", String(nodes.length));
+        }
+        updateStatus();
+      }
+      function updateStatus(){
+        var tagged = nodes.filter(function(n){ return n.tag; }).length;
+        var idx = currentId ? nodes.findIndex(function(n){ return n.id === currentId; }) + 1 : 1;
+        statusEl.innerHTML = "当前节点 <b>#" + idx + "</b> · 共 <b>" + nodes.length + "</b> 个 · 已标记 <b>" + tagged + "</b> 个" + (filterOn ? " · 只看标记中" : "");
+      }
+
+      /* ---------- scrolling ---------- */
+      var rafPending = false;
+      function onScroll(){
+        if (rafPending) return; rafPending = true;
+        requestAnimationFrame(function(){
+          rafPending = false;
+          layoutThumb();
+          var dist = chat.scrollHeight - chat.scrollTop - chat.clientHeight;
+          var wasStick = stick;
+          stick = dist < 24;
+          if (stick){ newCount = 0; pill.classList.remove("show"); }
+          else if (!wasStick || newCount === 0){ pill.classList.add("show"); }
+          pill.textContent = newCount > 0 ? "↓ " + newCount + " 条新消息 · 回到最新" : "↓ 回到最新";
+          updateCurrent(); refreshTicks();
+        });
+      }
+      chat.addEventListener("scroll", onScroll, { passive:true });
+      pill.addEventListener("click", function(){
+        chat.scrollTo({ top: chat.scrollHeight, behavior: REDUCED ? "auto" : "smooth" });
+      });
+
+      function jumpToNode(id, flash){
+        var n = nodes.find(function(x){ return x.id === id; });
+        if (!n) return;
+        closeMenu();
+        chat.scrollTo({ top: Math.max(0, n.top - 10), behavior: REDUCED ? "auto" : "smooth" });
+        if (flash !== false){
+          var el = elById[id];
+          el.classList.remove("flash");
+          void el.offsetWidth;
+          setTimeout(function(){ el.classList.add("flash"); }, REDUCED ? 0 : 260);
+          setTimeout(function(){ el.classList.remove("flash"); }, 1900);
+        }
+      }
+      function navList(){
+        return filterOn ? nodes.filter(function(n){ return n.tag; }) : nodes;
+      }
+      function step(dir){
+        var list = navList(); if (!list.length) return;
+        var i = list.findIndex(function(n){ return n.id === currentId; });
+        if (i < 0) i = dir > 0 ? -1 : 0;
+        var j = Math.min(list.length - 1, Math.max(0, i + dir));
+        jumpToNode(list[j].id);
+      }
+      document.getElementById("btnPrev").addEventListener("click", function(){ step(-1); });
+      document.getElementById("btnNext").addEventListener("click", function(){ step(1); });
+      btnFilter.addEventListener("click", function(){
+        filterOn = !filterOn;
+        btnFilter.setAttribute("aria-pressed", String(filterOn));
+        refreshTicks(); updateStatus();
+      });
+      /* softness variable: one value drives the JS curve and, via
+         --wave-soft on the frame, the CSS width-transition duration */
+      var waveSoftInput = document.getElementById("waveSoft");
+      var waveSoftVal = document.getElementById("waveSoftVal");
+      var frameEl = document.querySelector(".frame");
+      function applyWaveSoft(){
+        waveSoftness = waveSoftInput.value / 100;
+        frameEl.style.setProperty("--wave-soft", waveSoftness.toFixed(2));
+        waveSoftVal.textContent = waveSoftness.toFixed(2);
+        refreshTicks();
+      }
+      waveSoftInput.addEventListener("input", applyWaveSoft);
+      applyWaveSoft();
+      document.addEventListener("keydown", function(e){
+        var t = e.target;
+        if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+        if (e.key === "[") step(-1);
+        else if (e.key === "]") step(1);
+      });
+      rail.addEventListener("keydown", function(e){
+        if (e.key === "ArrowDown"){ e.preventDefault(); step(1); }
+        else if (e.key === "ArrowUp"){ e.preventDefault(); step(-1); }
+      });
+
+      /* ---------- rail geometry ---------- */
+      function railY(e){ var r = rail.getBoundingClientRect(); return e.clientY - r.top; }
+      /* tickCenterPx is defined above measure(): real flow position of each relative tick, 15px pitch, 3px tick height */
+      function nearestNode(y, maxDist){
+        var best = null, bd = Infinity;
+        /* hit-test against where the tick is actually drawn — its
+           natural centre plus the focus-gathering pull toward y —
+           so hover / click keep landing on the visible tick */
+        nodes.forEach(function(n){ var c = tickCenterPx(n); var d = Math.abs(c + focusOffsetFor(c, y) - y); if (d < bd){ bd = d; best = n; } });
+        return bd <= maxDist ? best : null;
+      }
+      function thumbRect(){
+        var H = rail.clientHeight, sh = chat.scrollHeight;
+        var h = Math.max(24, chat.clientHeight / sh * H);
+        return { top: chat.scrollTop / sh * H, h: h };
+      }
+
+      /* ---------- drag / scrub / click ---------- */
+      var drag = null;
+      rail.addEventListener("pointerdown", function(e){
+        if (e.button === 2) return;
+        closeMenu();
+        var y = railY(e), tr = thumbRect();
+        if (y >= tr.top && y <= tr.top + tr.h){
+          drag = { mode:"thumb", grab: y - tr.top, moved:false };
+        } else {
+          drag = { mode:"scrub", startY: y, moved:false };
+          scrubTo(y);
+        }
+        rail.classList.add("dragging");
+        rail.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      rail.addEventListener("pointermove", function(e){
+        var y = railY(e);
+        if (drag){
+          waveY = y; waveTargetY = y;
+          drag.moved = drag.moved || Math.abs(y - (drag.startY || y)) > 4;
+          if (drag.mode === "thumb"){
+            var H = rail.clientHeight, tr = thumbRect();
+            var nt = Math.min(H - tr.h, Math.max(0, y - drag.grab));
+            chat.scrollTop = nt / H * chat.scrollHeight;
+          } else scrubTo(y);
+          hidePreviewSoon();
+          refreshTicks();
+          return;
+        }
+        // feed the wave a target and let the rAF loop ease the
+        // smoothed pointer toward it (reduced motion: snap directly)
+        waveTargetY = y;
+        if (REDUCED) waveY = y; else startWaveAnim();
+        var n = nearestNode(y, 16);
+        if (n){ hoverId = n.id; showPreview(n); }
+        else { hoverId = null; hidePreviewSoon(); }
+        refreshTicks();
+      });
+      rail.addEventListener("pointerup", function(e){
+        if (drag && drag.mode === "scrub" && !drag.moved){
+          var n = nearestNode(railY(e), 18);
+          if (n) jumpToNode(n.id);
+        }
+        drag = null; rail.classList.remove("dragging");
+      });
+      rail.addEventListener("pointerleave", function(){
+        waveTargetY = null;
+        waveY = null; // widths ease back to the uniform rest width via the CSS transition
+        if (!drag){ hoverId = null; hidePreviewSoon(); refreshTicks(); }
+        else refreshTicks();
+      });
+      function scrubTo(y){
+        var H = rail.clientHeight;
+        var target = y / H * chat.scrollHeight - chat.clientHeight / 2;
+        chat.scrollTop = Math.min(chat.scrollHeight - chat.clientHeight, Math.max(0, target));
+      }
+
+      /* ---------- preview card ---------- */
+      var pvHideTimer = null;
+      var BM_OUTLINE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5h10V20l-5-3.6L7 20z"/></svg>';
+      var BM_FILLED = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.5h10V20l-5-3.6L7 20z"/></svg>';
+      function showPreview(n){
+        clearTimeout(pvHideTimer);
+        var t = n.tag ? tagByKey(n.tag) : null;
+        var html = "";
+        html += '<div class="pv-top"><h4></h4>' +
+                '<button type="button" class="pv-bookmark" data-tip="' + (t ? "已标记 · " + t.label : "未标记") + '" title="' + (t ? "已标记 · " + t.label : "未标记") + '" aria-label="' + (t ? "已标记：" + t.label : "未标记") + '">' + (t ? BM_FILLED : BM_OUTLINE) + "</button></div>";
+        html += '<p class="pv-excerpt"></p>';
+        html += '<div class="pv-foot"><div class="tagrow"><span class="lab">标签</span>';
+        TAGS.forEach(function(tg){
+          html += '<button type="button" class="tagopt" data-tag="' + tg.key + '" data-tip="' + tg.label + '" title="' + tg.label + '" aria-label="标签：' + tg.label + '" aria-pressed="' + (n.tag === tg.key) + '" style="color:' + tg.color + '"><i style="background:' + tg.color + '"></i></button>';
+        });
+        if (n.tag) html += '<button type="button" class="tagopt clear" data-tag="">清除</button>';
+        html += "</div>";
+        html += '<button type="button" class="pv-jump" data-tip="跳回这个节点" title="跳回这个节点" aria-label="跳回这个节点">↩</button>';
+        html += "</div>";
+        preview.innerHTML = html;
+        preview.querySelector("h4").textContent = n.title;
+        preview.querySelector(".pv-excerpt").textContent = excerptOf(n);
+        preview.querySelector(".pv-bookmark").addEventListener("click", function(){
+          // bookmark mirrors the reference's two states: click toggles 重点 on/off
+          setTag(n.id, n.tag ? null : "key");
+          showPreview(nodes.find(function(v){ return v.id === n.id; }));
+        });
+        preview.querySelector(".pv-jump").addEventListener("click", function(){ jumpToNode(n.id); hidePreview(); });
+        preview.querySelectorAll(".tagopt").forEach(function(b){
+          b.addEventListener("click", function(){
+            setTag(n.id, b.dataset.tag || null);
+            showPreview(n); // re-render card with new state
+          });
+        });
+        // position: align with the tick where it is drawn (after the
+        // focus-gathering pull), clamped inside the frame
+        var y = effTickY(n);
+        preview.style.top = "0px";
+        preview.classList.add("show");
+        var cardH = preview.offsetHeight, bodyH = demoBody.clientHeight;
+        preview.style.top = Math.min(bodyH - cardH - 8, Math.max(8, y - 24)) + "px";
+      }
+      function hidePreviewSoon(){
+        clearTimeout(pvHideTimer);
+        pvHideTimer = setTimeout(function(){ if (!pvPinned) hidePreview(); }, 160);
+      }
+      function hidePreview(){ preview.classList.remove("show"); }
+      preview.addEventListener("pointerenter", function(){ pvPinned = true; clearTimeout(pvHideTimer); });
+      preview.addEventListener("pointerleave", function(){ pvPinned = false; hidePreview(); });
+
+      /* ---------- tag menu (right-click / 标签 button) ---------- */
+      var menuNodeId = null;
+      function openMenu(id, x, y){
+        menuNodeId = id;
+        var n = nodes.find(function(v){ return v.id === id; });
+        var html = '<div class="m-title">标签 · 悬停圆点看名称</div><div class="m-dots">';
+        TAGS.forEach(function(tg){
+          html += '<button type="button" class="tagopt tip-below" data-tag="' + tg.key + '" data-tip="' + tg.label + '" title="' + tg.label + '" aria-label="标签：' + tg.label + '" aria-pressed="' + (n.tag === tg.key) + '" style="color:' + tg.color + '"><i style="background:' + tg.color + '"></i></button>';
+        });
+        html += "</div>";
+        if (n.tag) html += '<button type="button" data-tag="">清除标签</button>';
+        html += "<hr>";
+        html += '<button type="button" class="m-jump tip-below" data-jump="1" data-tip="跳回这个节点" title="跳回这个节点" aria-label="跳回这个节点">↩</button>';
+        menu.innerHTML = html;
+        menu.querySelectorAll("button").forEach(function(b){
+          b.addEventListener("click", function(){
+            if (b.dataset.jump) jumpToNode(id);
+            else setTag(id, b.dataset.tag || null);
+            closeMenu();
+          });
+        });
+        menu.classList.add("show");
+        var mw = menu.offsetWidth, mh = menu.offsetHeight;
+        menu.style.left = Math.max(4, Math.min(x, demoBody.clientWidth - mw - 4)) + "px";
+        menu.style.top = Math.max(4, Math.min(y, demoBody.clientHeight - mh - 4)) + "px";
+      }
+      function closeMenu(){ menu.classList.remove("show"); menuNodeId = null; }
+      rail.addEventListener("contextmenu", function(e){
+        e.preventDefault();
+        var n = nearestNode(railY(e), 22);
+        if (!n) return;
+        var b = demoBody.getBoundingClientRect();
+        openMenu(n.id, e.clientX - b.left - 190, e.clientY - b.top - 6);
+      });
+      document.addEventListener("pointerdown", function(e){
+        if (menu.classList.contains("show") && !menu.contains(e.target)) closeMenu();
+      });
+      document.addEventListener("keydown", function(e){ if (e.key === "Escape"){ closeMenu(); hidePreview(); } });
+
+      function setTag(id, key){
+        var n = nodes.find(function(v){ return v.id === id; });
+        if (!n) return;
+        n.tag = key || undefined;
+        refreshChip(n); refreshTicks(); updateStatus(); measureLight();
+      }
+      // chip changes message height slightly; re-measure without feedback loop
+      var measureQueued = false;
+      function measureLight(){
+        if (measureQueued) return; measureQueued = true;
+        requestAnimationFrame(function(){ measureQueued = false; measure(); });
+      }
+
+      /* ---------- simulate streaming append ---------- */
+      var streaming = false;
+      btnAdd.addEventListener("click", function(){
+        if (streaming || !extraQueue.length) return;
+        streaming = true; btnAdd.disabled = true;
+        var data = extraQueue.shift();
+        var n = { id:"x" + Date.now(), role:data.role, time:data.time, title:data.title, body:"", tag:data.tag };
+        nodes.push(n);
+        var el = buildMsg(n); el.classList.add("caret");
+        chat.appendChild(el); elById[n.id] = el;
+        tickById[n.id] = buildTick(n);
+        var full = data.body, i = 0, wasStick = stick;
+        measure();
+        var timer = setInterval(function(){
+          i = Math.min(full.length, i + 3);
+          n.body = full.slice(0, i);
+          n._bodyDiv.innerHTML = "";
+          var p = document.createElement("p"); p.textContent = n.body; n._bodyDiv.appendChild(p);
+          measureLight();
+          if (wasStick) chat.scrollTop = chat.scrollHeight;
+          if (i >= full.length){
+            clearInterval(timer);
+            el.classList.remove("caret");
+            n.body = full;
+            if (n.tag) refreshChip(n);
+            measure();
+            if (!wasStick){ newCount += 1; pill.textContent = "↓ " + newCount + " 条新消息 · 回到最新"; pill.classList.add("show"); }
+            streaming = false;
+            btnAdd.disabled = !extraQueue.length;
+            if (!extraQueue.length) btnAdd.textContent = "演示消息已发完";
+          }
+        }, 24);
+      });
+
+      /* ---------- observers & init ---------- */
+      if ("ResizeObserver" in window){
+        var ro = new ResizeObserver(function(){ measureLight(); });
+        ro.observe(chat);
+        nodes.forEach(function(n){ ro.observe(elById[n.id]); });
+      }
+      window.addEventListener("resize", measureLight);
+      measure();
+      requestAnimationFrame(measure);
+    })();
+    </script>
+  </body>
+</html>
