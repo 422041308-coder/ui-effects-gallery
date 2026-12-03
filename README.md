@@ -1,9 +1,15 @@
 # 界面效果库
 
-| 样本 | 在线体验 | 源文件 |
+| 样本 | 在线体验 | 来源或源文件 |
 | --- | --- | --- |
 | 借景 · 山水画廊 | [打开画廊](https://422041308-coder.github.io/ui-effects-gallery/) | [index.html](index.html) |
 | 对话节点滚动条 | [打开滚动条演示](https://422041308-coder.github.io/ui-effects-gallery/对话节点滚动条演示.html) | [对话节点滚动条演示.html](对话节点滚动条演示.html) |
+| 03 细线描边 | [重描窗格](https://422041308-coder.github.io/ui-effects-gallery/motion-studies.html#s03) | [Anime.js](https://animejs.com/documentation/svg/createdrawable/) |
+| 04 弧形画廊 | [山水弧形画带](https://422041308-coder.github.io/ui-effects-gallery/motion-studies.html#s04) | [React Bits 原版](https://reactbits.dev/components/circular-gallery) |
+| 05 手绘圈注 | [圈注与划线](https://422041308-coder.github.io/ui-effects-gallery/motion-studies.html#s05) | [Rough Notation](https://roughnotation.com/) |
+| 07 分层视差 | [竹坡视差卡](https://422041308-coder.github.io/ui-effects-gallery/motion-studies.html#s07) | [Atropos](https://atroposjs.com/) |
+
+03、05、07 使用本地打包的 Anime.js 4.2.2、Rough Notation 0.5.1 和 Atropos 2.0.2。[查看第三方许可](motion-licenses.txt)。04 使用原生指针事件和 CSS 变换独立实现。四项可下载后离线体验。[示例页面](motion-studies.html) · [交互源码](motion-studies.js) · [页面样式](motion-studies.css)
 
 ## 借景 · 山水画廊
 
