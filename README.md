@@ -11,6 +11,16 @@
 
 03、05、07 使用本地打包的 Anime.js 4.2.2、Rough Notation 0.5.1 和 Atropos 2.0.2。[查看第三方许可](motion-licenses.txt)。04 使用原生指针事件和 CSS 变换独立实现。四项可下载后离线体验。[示例页面](motion-studies.html) · [交互源码](motion-studies.js) · [页面样式](motion-studies.css)
 
+## 动效、配色与视觉效果 · 第三辑
+
+[打开第三辑 · 40 项在线预览](https://422041308-coder.github.io/ui-effects-gallery/collection-03.html) · [离线页面](collection-03.html)
+
+| 类型 | 数量 | 入库编号 |
+| --- | ---: | --- |
+| 动效 | 17 | M01、M02、M04、M05、M06、M07、M08、M09、M10、M11、M12、M13、M14、M15、M16、M17、M18 |
+| 配色 | 11 | P01、P02、P03、P04、P05、P06、P08、P09、P10、P13、P14 |
+| 视觉效果 | 12 | E01、E03、E04、E06、E07、E08、E09、E10、E12、E13、E14、E15 |
+
 ## 玻璃材质 · 第二辑
 
 | 编号 | 本库交互样本 | 作者演示 |
