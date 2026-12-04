@@ -1,0 +1,162 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>科技粒子 · 第四辑选集</title><style>
+*{box-sizing:border-box}html{color-scheme:dark}body{background:#101820;color:#e6eee9;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;margin:0}main{max-width:1450px;margin:auto;padding:clamp(16px,4vw,60px)}header{border-bottom:1px solid #40545d;padding:0 0 18px;display:flex;align-items:end;justify-content:space-between;gap:12px}h1{font:500 clamp(32px,5vw,58px)/1.1 "Microsoft YaHei",sans-serif;letter-spacing:-.045em;margin:0}header p{color:#b0c4c6;margin:12px 0 0}.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 24px}button,input{font:inherit}button{cursor:pointer;color:inherit;background:#1a2830;border:1px solid #455b62;border-radius:6px;padding:6px 12px}button[aria-pressed=true]{background:#bee9d8;color:#12362f;border-color:#bee9d8}#copy{margin-left:auto}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #e9bc77;outline-offset:2px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:18px}.card{background:#19242b;border:1px solid #36474e;border-radius:9px;overflow:hidden}.card.on{border-color:#9bddbe}.stage{display:block;width:100%;aspect-ratio:2.04;position:relative;border:0;border-radius:0;padding:0;background:#091621}.stage canvas{display:block;width:100%;height:100%}.stage:after{content:"▶";position:absolute;right:10px;bottom:8px;font-size:12px;padding:3px 7px;border-radius:4px;background:#13232bda;color:#e5ede5}.stage.playing:after{content:"↻"}.stage:focus-visible{outline-offset:-3px}.meta{padding:12px 15px}.meta label{display:flex;align-items:center;gap:10px;cursor:pointer}.num{font:13px ui-monospace,monospace;color:#99c4b6}.meta b{font-size:18px;letter-spacing:.02em}.meta input{margin-left:auto;width:18px;height:18px;accent-color:#85cbb3}.meta p{font-size:13px;color:#b6c7cb;margin:6px 0 0}.feedback{min-height:20px;color:#b8dccb}textarea{width:100%;font:inherit}#empty{color:#c0ced1}@media(max-width:600px){#copy{margin-left:0}.filters{gap:5px}.filters button{font-size:13px}}
+</style><main><header><div><h1>科技粒子</h1><p>第四辑选集 · 点画面播放，勾选后可复制编号。</p></div><a style="color:inherit" href="sources.html#four">样本来源</a></header><div class="filters" aria-label="筛选样本"><button data-k="all">全部 30</button><button data-k="0">粒子形态 11</button><button data-k="1">数据可视化 13</button><button data-k="2">科技转场 6</button><button data-k="saved">已选 0</button><button id="copy">复制所选清单</button></div><div id="grid"></div><p id="empty" hidden>这个筛选条件下还没有样本。</p><p class="feedback" id="notice" role="status"></p><textarea readonly hidden id="fallback" aria-label="入选清单"></textarea></main><script>
+const ids=[1,2,5,6,7,8,11,12,16,17,20,22,23,24,25,26,27,28,29,30,31,32,33,34,36,37,39,48,49,50];const entries={"1":["经纬点云球","经纬线随球面转动，远侧粒点逐渐隐去。"],"2":["磁偶极场","两极之间浮出一束束细弧，粒子沿磁力线穿行。"],"5":["墨粒山脊","层层青绿粒点连成山脊，像一幅正在采样的山水。"],"6":["彗星掠过","明亮彗核横穿夜空，尾迹沿曲线逐渐淡去。"],"7":["环面点阵","粒点构成中空圆环，转动时能看见内壁。"],"8":["声压砂纹","细砂聚到驻波节点上，频率变化时花纹重新排列。"],"11":["离子喷泉","粒子从底部喷口射出，沿抛物线回落。"],"12":["晶格振波","一道扰动穿过整齐格点，近处的格点先被推开。"],"16":["尘埃绕柱","粒点盘绕一根无形立柱，形成上升气流。"],"17":["李萨如光迹","光点沿交错曲线运行，留下逐渐变暗的余迹。"],"20":["雨落光池","稀疏光滴击中水面，每个落点泛起椭圆波纹。"],"22":["路由跳转","数据包逐跳穿过折线路由，经过的节点依次点亮。"],"23":["激光雷达","旋转扇区扫过目标，回波按扫描后的时间衰减。"],"24":["示波取样","实时游标绘出模拟波形，采样点沿波峰闪现。"],"25":["频谱瀑布","一行行频谱向下堆叠，保留信号变化的历史。"],"26":["等距机柜","数据脉冲穿过等距网格机柜，顶面依次点亮。"],"27":["地图迁徙弧","光点沿弧线从源点飞向多个目的地。"],"28":["芯片走线","信号沿直角导线从芯片向四周输出。"],"29":["六角扩散","六边形格网从一点向外逐圈响应。"],"30":["数据漏斗","多条事件流经过筛选门，少量粒子从出口流出。"],"31":["深度扫描","扫描平面横过点云物体，截面上的点被高亮。"],"32":["矩阵字雨","列与列各有节拍，字符从亮到暗下落。"],"33":["卫星测距","三座基站发出测距圆，交会处标出移动目标。"],"34":["事件时序图","消息沿泳道间的连线流动，显出先后顺序。"],"36":["粒子铸字","散点从画面四周收拢，拼出汉字「光」。"],"37":["像素风化","图形从左向右碎裂，细小方片随风散去。"],"39":["六边拼装","六角碎片从四周飞入，扣成一块面板。"],"48":["信号解码","随机字符逐个锁定，最终显出可读文本。"],"49":["脉冲描图","亮点沿轮廓行走，逐步描出几何徽记。"],"50":["液滴并合","三个发光液滴相互靠近，边界融合成一体。"]};
+
+const TAU=2*Math.PI, sin=Math.sin, cos=Math.cos, exp=Math.exp, abs=Math.abs;
+const clamp=v=>Math.max(0,Math.min(1,v)),fract=v=>v-Math.floor(v);
+const schemes=[
+ ["#0a1827","#112f43","#76dbf6","#edbc87"],["#0c1c1d","#17413b","#83dfbd","#e5ce9f"],
+ ["#151729","#272942","#c1a9fc","#80dedb"],["#111b29","#263349","#92bdf7","#f3b894"],
+ ["#102322","#25423b","#b9dcb0","#ebbf81"],["#17192b","#31253d","#e3a8ce","#a3cfee"]
+];
+const glyph=document.createElement("canvas");glyph.width=112;glyph.height=96;
+const gc=glyph.getContext("2d");gc.fillStyle="white";gc.font="bold 83px 'Microsoft YaHei',sans-serif";gc.textAlign="center";gc.fillText("光",56,78);
+const mask=gc.getImageData(0,0,112,96).data,letter=[];
+for(let y=2;y<96;y+=3)for(let x=2;x<112;x+=3)if(mask[4*(y*112+x)+3]>100)letter.push([x,y]);
+function paint(cv,id,t){
+ const rect=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.75);
+ const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+ const c=cv.getContext("2d"),[bg,glow,ice,warm]=schemes[(id-1)%6],X=180,Y=88,a=TAU*t;
+ c.setTransform(w/360,0,0,h/176,0,0);c.globalAlpha=1;c.lineWidth=1;
+ const g=c.createRadialGradient(174,80,0,180,90,198);g.addColorStop(0,glow);g.addColorStop(1,bg);c.fillStyle=g;c.fillRect(0,0,360,176);
+ let seed=id*9361;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ function dot(x,y,r=1,col=ice,alpha=1){c.globalAlpha=clamp(alpha);c.fillStyle=col;c.beginPath();c.arc(x,y,Math.max(.1,r),0,TAU);c.fill();c.globalAlpha=1;}
+ function line(p,col=ice,alpha=1,lw=1){if(!p.length)return;c.beginPath();c.moveTo(...p[0]);for(let i=1;i<p.length;i++)c.lineTo(...p[i]);c.strokeStyle=col;c.globalAlpha=clamp(alpha);c.lineWidth=lw;c.stroke();c.globalAlpha=1;}
+ function wave(n,fn,col,alpha,lw){line(Array.from({length:n},(_,i)=>fn(i/(n-1))),col,alpha,lw);}
+ function ring(x,y,rx,ry,col=ice,alpha=.6){c.globalAlpha=alpha;c.strokeStyle=col;c.lineWidth=1;c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.stroke();c.globalAlpha=1;}
+ function box(x,y,b,h,col,alpha=1){c.fillStyle=col;c.globalAlpha=clamp(alpha);c.fillRect(x,y,b,h);c.globalAlpha=1;}
+ function words(txt,x,y,size,col=ice){c.font=size+"px ui-monospace,monospace";c.fillStyle=col;c.textAlign="center";c.fillText(txt,x,y);}
+ function polygon(p,col,alpha=1){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=col;c.globalAlpha=clamp(alpha);c.fill();c.globalAlpha=1;}
+ function bead(x,y,col=ice,r=2){dot(x,y,r*3.1,col,.1);dot(x,y,r*1.7,col,.23);dot(x,y,r,col);}
+ function hex(x,y,r){return Array.from({length:7},(_,j)=>[x+r*cos(j*TAU/6),y+r*sin(j*TAU/6)]);}
+ function project(x,y,z,angle){const px=x*cos(angle)+z*sin(angle),pz=z*cos(angle)-x*sin(angle);return [X+px,Y+y*.9-pz*.28,pz];}
+ for(let i=0;i<80;i++)dot(rand()*360,rand()*176,.35+rand()*.55,ice,.12+rand()*.32);
+ switch(id){
+ case 1:
+   for(let j=-8;j<=8;j++)for(let k=0;k<36;k++){const lat=j*.17,lon=k*TAU/36+a;const [x,y,z]=project(73*cos(lat)*cos(lon),72*sin(lat),73*cos(lat)*sin(lon),.25);dot(x,y,1.05+z*.007,z>44?warm:ice,.53+z*.005);}break;
+ case 2:
+   for(let j=-5;j<=5;j++){const path=u=>[85+190*u+9*sin(TAU*u),Y+j*13*sin(Math.PI*u)];wave(54,path,ice,.32);for(let k=0;k<3;k++)bead(...path(fract(t+j*.09+k/3)),j%3?ice:warm,1.6);}bead(85,Y,warm,5);bead(275,Y,ice,5);break;
+ case 5:
+   for(let j=0;j<13;j++)for(let k=0;k<94;k++){const x=10+k*3.7,y=63+j*6-22*sin(x*.021+j*.23+a*.27)-13*cos(x*.04-j*.13);dot(x,y,.6+.28*j/12,j<4?warm:ice,.36+j*.045);}break;
+ case 6:{
+   const path=u=>[5+u*360,127-70*sin(u*2.7)];for(let j=0;j<165;j++){const lag=rand()*.42;const [x,y]=path(t-lag);dot(x,y+(rand()-.5)*lag*45,rand()*1.5+.4,j%4?ice:warm,1-lag*1.8);}bead(...path(t),warm,4);break;}
+ case 7:
+   for(let j=0;j<50;j++)for(let k=0;k<15;k++){const q=j*TAU/50+a,r=k*TAU/15;const [x,y,z]=project((55+23*cos(r))*cos(q),24*sin(r)+(55+23*cos(r))*sin(q)*.44,(55+23*cos(r))*sin(q),a*.25);dot(x,y,1.15,z>30?warm:ice,.62+z*.004);}break;
+ case 8:
+   for(let j=0;j<4200;j++){const x=rand()*310-155,y=rand()*150-75;const v=cos(x*.039)*cos(y*.07)-cos(x*.075+a*.26)*cos(y*.044);if(abs(v)<.17)dot(X+x,Y+y,rand()*.7+.4,abs(v)<.045?warm:ice,.82);}break;
+ case 11:
+   for(let j=0;j<240;j++){const u=fract(rand()+t),vx=(rand()-.5)*200,vy=215+rand()*150;dot(X+vx*u,152-vy*u+310*u*u,.7+rand()*1.25,j%5?ice:warm,1-u*.63);}bead(X,152,warm,4);break;
+ case 12:
+   for(let j=-8;j<=8;j++)for(let k=-17;k<=17;k++){const x=k*9,y=j*9,r=Math.hypot(x,y),b=exp(-((r-180*t)**2)/170),d=1+b*.1;dot(X+x*d,Y+y*d,1+b*1.55,b>.45?warm:ice,.42+b*.58);}break;
+ case 16:
+   for(let j=0;j<310;j++){const u=fract(rand()+t*.5),q=u*15+a+j%3*TAU/3+rand()*.3,r=24+9*sin(u*Math.PI);dot(X+r*cos(q),151-u*123+r*.23*sin(q),.7+rand()*1.2,cos(q)>0?ice:warm,.65);}ring(X,151,40,8);break;
+ case 17:{
+   const path=u=>[X+108*sin(3*u+.5),Y+59*sin(2*u)];wave(240,u=>path(u*TAU),ice,.25);for(let j=0;j<75;j++)dot(...path(a-j*.012),1.5,warm,1-j/75);bead(...path(a),ice,3);break;}
+ case 20:
+   for(let j=0;j<30;j++){const x=22+rand()*316,y=70+rand()*82,u=fract(rand()+t);if(u<.49)line([[x,y-90+u*180],[x-1,y-80+u*180]],ice,.6);else{const r=(u-.48)*45;ring(x,y,r,r*.24,j%3?ice:warm,1-u*.9);}}break;
+
+ case 22:{
+   const nodes=[[28,118],[78,118],[101,69],[158,69],[190,106],[240,106],[266,54],[334,54]];
+   line(nodes,ice,.45,2);nodes.forEach(([x,y],i)=>{ring(x,y,5,5,i<=t*7?warm:ice);dot(x,y,2,ice);});const n=Math.min(6,Math.floor(t*7)),u=t*7-n;bead(nodes[n][0]*(1-u)+nodes[n+1][0]*u,nodes[n][1]*(1-u)+nodes[n+1][1]*u,warm,3.3);break;}
+ case 23:
+   for(let r=18;r<83;r+=19)ring(X,Y,r,r,ice,.25);for(let j=0;j<27;j++){const q=rand()*TAU,r=12+rand()*60;dot(X+r*cos(q),Y+r*sin(q),2.3,warm,.17+.83*(1-fract(t-q/TAU+1))**3);}for(let j=0;j<20;j++)line([[X,Y],[X+77*cos(a-j*.015),Y+77*sin(a-j*.015)]],ice,(1-j/20)*.42);break;
+ case 24:{
+   for(let i=0;i<11;i++)line([[25+i*31,23],[25+i*31,151]],ice,.14);for(let i=0;i<5;i++)line([[25,27+i*30],[335,27+i*30]],ice,.16);
+   const p=u=>[25+310*u,Y+26*sin(u*17-a)+11*sin(u*37+a*.4)];wave(135,p,ice,.92,2);const [x,y]=p(t);line([[x,23],[x,151]],warm,.8);bead(x,y,warm,3);break;}
+ case 25:
+   for(let j=0;j<19;j++){const pts=[];for(let k=0;k<63;k++){const x=k/62,u=t-j*.038,peak=exp(-((x-.48-.24*sin(u*TAU))**2)/.008);pts.push([26+x*282+j*1.1,30+j*6.25-(4+17*peak)*(1+.3*sin(k*.49+u*6))]);}line(pts,j<3?warm:ice,.45+j*.02);}break;
+ case 26:
+   for(let j=0;j<4;j++)for(let k=0;k<6;k++){const x=145+(k-j)*23,y=38+(k+j)*9,b=exp(-((k+j-8*t)**2)/1.2);polygon([[x,y],[x+20,y+8],[x,y+16],[x-20,y+8]],b>.5?warm:ice,.32+b*.6);polygon([[x-20,y+9],[x,y+17],[x,y+27],[x-20,y+18]],ice,.16);polygon([[x,y+17],[x+20,y+9],[x+20,y+18],[x,y+27]],ice,.28);}break;
+ case 27:{
+   const src=[56,124];for(let j=0;j<7;j++){const x=127+j*29,y=54+29*sin(j*1.9);const p=u=>[src[0]+(x-src[0])*u,src[1]+(y-src[1])*u-37*sin(Math.PI*u)];wave(42,p,ice,.4);dot(x,y,2.8,warm);bead(...p(fract(t+j*.17)),ice,1.8);}bead(...src,warm,4);break;}
+ case 28:
+   for(let j=0;j<4;j++)for(let k=-3;k<=3;k++){c.save();c.translate(X,Y);c.rotate(j*Math.PI/2);const p=[[26,k*5],[40+abs(k)*3,k*5],[55+abs(k)*3,k*10],[74,k*10]];line(p,ice,.5);const ix=Math.min(2,Math.floor(t*3)),u=t*3-ix;bead(p[ix][0]*(1-u)+p[ix+1][0]*u,p[ix][1]*(1-u)+p[ix+1][1]*u,k%2?ice:warm,1.4);c.restore();}box(X-24,Y-24,48,48,ice,.22);words("CORE",X,Y+4,11,warm);break;
+ case 29:
+   for(let j=-5;j<=5;j++)for(let k=-8;k<=8;k++){const x=k*17,y=j*19+(abs(k)%2)*9.5,d=Math.hypot(x,y),b=exp(-((d-t*153)**2)/175);const p=hex(X+x,Y+y,10);polygon(p,ice,b*.64);line(p,b>.3?warm:ice,.17+.8*b);}break;
+ case 30:
+   line([[28,27],[187,65],[242,82],[338,82]],ice,.53);line([[28,148],[187,111],[242,94],[338,94]],ice,.53);
+   for(let j=0;j<135;j++){const u=fract(rand()+t),sy=rand()-.5;if(u>.65&&j%6)continue;const x=28+u*305,y=Y+sy*Math.max(8,117*(1-u*1.5));dot(x,y,1.4,j%6?ice:warm,.78);}break;
+ case 31:{
+   const sweep=-73+t*146;for(let j=-10;j<=10;j++)for(let k=0;k<36;k++){const q=k*TAU/36,r=55*cos(j*.14),x=r*cos(q);const lit=abs(x-sweep)<6;dot(X+x,Y+59*sin(j*.14)+r*sin(q)*.19,lit?2:1,lit?warm:ice,lit?.95:.42);}const x=X+sweep;polygon([[x-8,17],[x+11,27],[x+11,157],[x-8,147]],warm,.18);break;}
+ case 32:
+   for(let j=0;j<22;j++){const cy=fract(rand()+t*(.7+rand()))*240-20;for(let k=0;k<9;k++){c.globalAlpha=(1-k/10)*.88;words((j*31+k*7+Math.floor(t*13))%16<10?String((j+k)%10):"ABCDEF"[(j+k)%6],17+j*15,cy-k*12,10,k?ice:warm);}c.globalAlpha=1;}break;
+ case 33:{
+   const tx=180+35*cos(a),ty=90+18*sin(a);for(const [x,y] of [[83,124],[267,118],[177,34]]){const r=Math.hypot(tx-x,ty-y);ring(x,y,r,r,ice,.35);line([[x,y],[tx,ty]],ice,.4);dot(x,y,4,ice);}ring(tx,ty,11,11,warm);bead(tx,ty,warm,3);break;}
+ case 34:
+   for(let j=0;j<4;j++){const x=62+j*78;line([[x,20],[x,157]],ice,.32);box(x-14,19,28,7,ice,.42);}
+   for(let j=0;j<8;j++){const y=41+j*14,x=62+(j%3)*78,x2=62+((j+1)%4)*78;line([[x,y],[x2,y]],ice,.46);dot(x+(x2-x)*fract(t+j*.13),y,2.6,warm);}break;
+ case 36:{
+   const u=clamp(t*1.3),z=1-(1-u)**3;for(const [gx,gy] of letter){const sx=rand()*420-30,sy=rand()*220-20;dot(sx+(X+(gx-56)*1.35-sx)*z,sy+(Y+(gy-48)*1.35-sy)*z,1.8,rand()>.8?warm:ice,.9);}break;}
+ case 37:
+   for(let j=-9;j<=9;j++)for(let k=-18;k<=18;k++){if(abs(j)+abs(k)*.5>13)continue;const u=clamp(t*1.65-(k+18)/36);const x=X+k*5+u*(40+rand()*100),y=Y+j*5-u*(12+rand()*50);box(x,y,3.6-u*2,3.6-u*2,k%7===0?warm:ice,1-u*.76);}break;
+ case 39:
+   for(let j=-2;j<=2;j++)for(let k=-4;k<=4;k++){const dx=k*20,dy=j*23+abs(k)%2*11.5,u=clamp(t*1.7-rand()*.6);const x=X+dx+(1-u)**2*(rand()-.5)*257,y=Y+dy+(1-u)**2*(rand()-.5)*160,p=hex(x,y,12);polygon(p,ice,.17+.37*u);line(p,(j+k)%5?ice:warm,.8);}break;
+ case 48:{
+   const msg="SIGNAL  ONLINE";for(let j=0;j<msg.length;j++){const locked=j<Math.ceil(t*msg.length),ch=locked?msg[j]:"0F7X1239"[(j*3+Math.floor(t*27))%8];words(ch,56+j*19,96,22,locked?ice:warm);if(!locked)box(47+j*19,106,15,2,warm,.68);}break;}
+ case 49:{
+   const p=[[90,118],[122,61],[150,103],[180,38],[217,102],[239,68],[271,118],[90,118]];line(p,ice,.18);const k=Math.min(p.length-2,Math.floor(t*(p.length-1))),u=t*(p.length-1)-k,last=[p[k][0]*(1-u)+p[k+1][0]*u,p[k][1]*(1-u)+p[k+1][1]*u];line([...p.slice(0,k+1),last],ice,1,2.5);bead(...last,warm,3);break;}
+ case 50:{
+   const spread=83*(1-t)**1.3+6,pts=[[X-spread,Y+11*sin(a)],[X+spread,Y-10*sin(a)],[X,Y+32*(1-t)]];
+   for(let y=17;y<161;y+=2.8)for(let x=44;x<319;x+=2.8){let field=0;for(const [px,py] of pts)field+=565/(1+(x-px)**2+(y-py)**2);if(field>.8)dot(x,y,field<1.06?1.75:1.15,field<1.06?warm:ice,field<1.06?.95:.65);}break;}
+ }
+}
+
+
+const grid=document.querySelector("#grid"), buttons=[...document.querySelectorAll("[data-k]")];
+const reduce=matchMedia("(prefers-reduced-motion:reduce)"), key="particle-collection-04";
+const code=id=>"T"+String(id).padStart(2,"0");
+let filter="all",selected=new Set(),active=null,animation=0;
+try{const saved=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(saved))selected=new Set(saved.filter(i=>Number.isInteger(i)&&ids.includes(i)));}catch{}
+function stop(){
+ cancelAnimationFrame(animation);
+ if(active)active.parentElement.classList.remove("playing");
+ active=null;
+}
+function play(cv){
+ stop();const id=Number(cv.dataset.id);
+ if(reduce.matches){cv.dataset.still=cv.dataset.still==="1"?"0":"1";paint(cv,id,cv.dataset.still==="1"?.94:.18);return;}
+ active=cv;cv.parentElement.classList.add("playing");const start=performance.now(),duration=2800;
+ function frame(now){const t=clamp((now-start)/duration);paint(cv,id,t);if(t<1)animation=requestAnimationFrame(frame);else stop();}
+ animation=requestAnimationFrame(frame);
+}
+function updateSelection(){
+ document.querySelector("[data-k=saved]").textContent="已选 "+selected.size;
+ document.querySelector("#copy").disabled=!selected.size;
+}
+const ready=new WeakSet();
+const observer=new IntersectionObserver(events=>events.forEach(({target,isIntersecting})=>{
+ if(isIntersecting&&!ready.has(target)){paint(target,Number(target.dataset.id),.52);ready.add(target);}
+ if(!isIntersecting&&active===target)stop();
+}),{rootMargin:"100px"});
+function make(id){
+ const [name,desc]=entries[id],box=document.createElement("article");
+ box.className="card";box.dataset.id=code(id);box.classList.toggle("on",selected.has(id));
+ box.innerHTML='<button class="stage" aria-label="播放 '+name+'"><canvas aria-hidden="true" data-id="'+id+'"></canvas></button><div class="meta"><label><span class="num">'+code(id)+'</span><b>'+name+'</b><input type="checkbox" aria-label="选择 '+code(id)+' '+name+'"></label><p>'+desc+'</p></div>';
+ const cv=box.querySelector("canvas"),ck=box.querySelector("input");ck.checked=selected.has(id);
+ ck.onchange=()=>{
+  if(ck.checked)selected.add(id);else selected.delete(id);
+  box.classList.toggle("on",ck.checked);
+  try{localStorage.setItem(key,JSON.stringify([...selected]));}catch{}
+  updateSelection();if(filter==="saved")render();
+ };
+ box.querySelector("button").onclick=()=>play(cv);observer.observe(cv);return box;
+}
+function render(){
+ stop();observer.disconnect();
+ const visible=ids.filter(i=>filter==="all"||(filter==="saved"?selected.has(i):Number(filter)===(i<=20?0:i<=35?1:2)));
+ grid.replaceChildren(...visible.map(make));document.querySelector("#empty").hidden=!!visible.length;
+ buttons.forEach(b=>b.setAttribute("aria-pressed",String(filter===b.dataset.k)));updateSelection();
+}
+buttons.forEach(b=>b.onclick=()=>{filter=b.dataset.k;render();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+reduce.addEventListener("change",stop);
+let timer;window.addEventListener("resize",()=>{clearTimeout(timer);timer=setTimeout(()=>{grid.querySelectorAll("canvas").forEach(cv=>{const r=cv.getBoundingClientRect();if(r.bottom>-100&&r.top<innerHeight+100)paint(cv,Number(cv.dataset.id),.52);else ready.delete(cv);});},160);});
+document.querySelector("#copy").onclick=async()=>{
+ const list=[...selected].sort((a,b)=>a-b).map(i=>code(i)+" "+entries[i][0]).join("、");
+ const text="第四辑所选样本 "+list,f=document.querySelector("#fallback"),n=document.querySelector("#notice");
+ try{await navigator.clipboard.writeText(text);f.hidden=true;n.textContent="已复制 "+selected.size+" 个编号";}catch{f.hidden=false;f.value=text;f.focus();f.select();n.textContent="清单已选中，可直接复制";}
+};
+render();
+</script></html>
